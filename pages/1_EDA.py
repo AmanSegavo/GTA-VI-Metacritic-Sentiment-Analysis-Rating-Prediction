@@ -7,8 +7,8 @@ import pandas as pd
 import streamlit as st
 from matplotlib.ticker import FuncFormatter
 
-from theme import (CAT, INK, ORDER, SENT_COLOR, SENT_LABEL, kpi, load_data, new_fig, show,
-                   wallpaper_html)
+from theme import (CAT, INK, ORDER, SENT_COLOR, SENT_LABEL, grid, kpi, load_data, new_fig, show)
+from theme import hero as hero_block
 
 REQUIRED = ["reviewer_type", "platform", "date", "score_100", "sentiment", "language", "n_words"]
 STOP = set(
@@ -132,27 +132,22 @@ def chart_words(col, key, words):
             st.caption(f"{SENT_LABEL[key]}: no text.")
             return
         labels, counts = zip(*words[::-1])
-        fig, ax = new_fig(3.8, 3.8, grid="x")
+        fig, ax = new_fig(4.0, 3.4, grid="x")
         ax.barh(labels, counts, color=SENT_COLOR[key], height=0.65)
         show(fig, ax, SENT_LABEL[key], xlabel="Reviews containing")
 
 
 # ---------------------------------------------------------------- layout
 def hero(df, users):
-    left, right = st.columns([3, 2], gap="large")
-    with left:
-        st.markdown(wallpaper_html(), unsafe_allow_html=True)
-    with right:
-        st.markdown('<div class="hero-title">GTA VI Reviews<br>Exploratory Data Analysis</div>'
-                    '<div class="hero-sub">Metacritic critic and user reviews, PS5 and Xbox</div>',
-                    unsafe_allow_html=True)
-        a, b = st.columns(2)
-        a.markdown(kpi("Total reviews", f"{len(df):,}")
-                   + kpi("Avg user score (0-10)", f"{users['score_100'].mean() / 10:.1f}"),
-                   unsafe_allow_html=True)
-        b.markdown(kpi("User reviews", f"{len(users):,}")
-                   + kpi("User score of 0", f"{(users['score_100'] == 0).mean():.0%}"),
-                   unsafe_allow_html=True)
+    kpis = grid(
+        kpi("Total reviews", f"{len(df):,}"),
+        kpi("User reviews", f"{len(users):,}"),
+        kpi("Avg user score (0-10)", f"{users['score_100'].mean() / 10:.1f}"),
+        kpi("User score of 0", f"{(users['score_100'] == 0).mean():.0%}"),
+        cls="tight")
+    st.markdown(hero_block("GTA VI Reviews<br>Exploratory Data Analysis",
+                           "Metacritic critic and user reviews, PS5 and Xbox", extra=kpis),
+                unsafe_allow_html=True)
 
 
 def run():
@@ -162,18 +157,17 @@ def run():
         st.error(f"Columns missing in the data file: {missing}")
         return
 
+    hero(df, df[df["reviewer_type"] == "user"])
+    st.write("")
     platforms = sorted(df["platform"].dropna().unique())
-    pick = st.sidebar.multiselect("Platform", platforms, default=platforms)
+    pick = st.multiselect("Show platforms", platforms, default=platforms)  # in the page, not the sidebar, so phones see it
     df = df[df["platform"].isin(pick)]
     users = df[df["reviewer_type"] == "user"]
     if users.empty:
         st.warning("No user reviews for this selection.")
         return
 
-    hero(df, users)
-    st.write("")
-    t1, t2, t3, t4 = st.tabs(["Sentiment and scores", "Platform and timing",
-                              "Length and language", "Top words"])
+    t1, t2, t3, t4 = st.tabs(["Sentiment", "Platform", "Length & language", "Top words"])
     with t1:
         a, b = st.columns(2)
         with a:

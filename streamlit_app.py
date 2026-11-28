@@ -11,11 +11,11 @@ theme.inject_css()
 
 # Test-set MAE from the notebook (Chapters 8 and 9). Model 3 is the one saved for deployment.
 MODELS = [
-    ("Naive (train mean)", 4.141, "#6b5a94"),
-    ("Model 1 (baseline ANN)", 1.538, theme.CAT[0]),
-    ("Model 2 (baseline ANN)", 1.568, theme.CAT[0]),
-    ("Model 3 (Conv1D, deployed)", 1.550, theme.PINK),
-    ("Model 4 (BiGRU)", 1.567, theme.CAT[0]),
+    ("Naive (mean)", 4.141, "#6b5a94"),
+    ("Model 1", 1.538, theme.CAT[0]),
+    ("Model 2", 1.568, theme.CAT[0]),
+    ("Model 3 (deployed)", 1.550, theme.PINK),
+    ("Model 4", 1.567, theme.CAT[0]),
 ]
 
 
@@ -25,7 +25,7 @@ def card(title, body, step=None):
 
 
 def model_chart():
-    fig, ax = theme.new_fig(7.5, 3.6, grid="x")
+    fig, ax = theme.new_fig(4.6, 3.1, grid="x")
     names, vals, colors = zip(*MODELS[::-1])
     ax.barh(names, vals, color=colors, height=0.6)
     for y, v in enumerate(vals):
@@ -38,17 +38,13 @@ def home():
     users = theme.load_data().query("reviewer_type == 'user'")
     extreme = users["score_100"].isin([0, 100]).mean()
 
-    text, img = st.columns([2, 3], gap="large")
-    with text:
-        st.markdown(
-            '<div class="hero-title">GTA VI Reviews<br>Sentiment and Rating Prediction</div>'
-            '<div class="hero-sub">What do players really think? Explore thousands of Metacritic '
-            "reviews, then let a neural network turn any review text into a 0 to 10 score.</div>",
-            unsafe_allow_html=True)
-        st.page_link("pages/1_EDA.py", label="Explore the data", icon="📊")
-        st.page_link("pages/2_Prediction.py", label="Predict a review's score", icon="🎯")
-    with img:
-        st.markdown(theme.wallpaper_html(), unsafe_allow_html=True)
+    st.markdown(theme.hero(
+        "GTA VI Reviews<br>Sentiment and Rating Prediction",
+        "What do players really think? Explore thousands of Metacritic reviews, then let a neural "
+        "network turn any review text into a 0 to 10 score.", image_first=False), unsafe_allow_html=True)
+    l1, l2 = st.columns(2)
+    l1.page_link("pages/1_EDA.py", label="Explore the data", icon="📊")
+    l2.page_link("pages/2_Prediction.py", label="Predict a review's score", icon="🎯")
 
     st.write("")
     st.markdown(theme.grid(
@@ -56,6 +52,7 @@ def home():
         theme.kpi("Scores of exactly 0 or 10", f"{extreme:.0%}"),
         theme.kpi("Model test error (MAE)", "1.55"),
         theme.kpi("Naive baseline error (MAE)", "4.14"),
+        cls="kpis",
     ), unsafe_allow_html=True)
 
     st.markdown("### About the project")
@@ -83,8 +80,9 @@ def home():
 
     st.write("")
     model_chart()
-    st.caption("All four networks cut the naive error by more than half. Model 3 was the best of the "
-               "improved models, so it is the one saved in gta6_rating_model.keras.")
+    st.caption("Models 1 and 2 are baseline ANNs, Model 3 is a Conv1D network and Model 4 a BiGRU. All four cut "
+               "the naive error by more than half. Model 3 was the best of the improved models, so it is "
+               "the one saved in gta6_rating_model.keras.")
 
 
 nav = st.navigation([

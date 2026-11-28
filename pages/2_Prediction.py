@@ -33,9 +33,11 @@ def sentiment_of(score):
     return "negatif" if score < 4.5 else "netral" if score < 7.5 else "positif"
 
 
-def use_example(text):
-    st.session_state["review"] = text
-    st.session_state["go"] = True
+def use_example():
+    name = st.session_state.get("example")
+    if name:
+        st.session_state["review"] = EXAMPLES[name]
+        st.session_state["go"] = True
 
 
 def result_card(score):
@@ -67,13 +69,9 @@ left, right = st.columns([3, 2], gap="large")
 with left:
     text = st.text_area("Your review", key="review", height=190, max_chars=3000,
                         placeholder="Write or paste a review here...")
-    st.caption("Predict your own review, or try an example:")
-    b = st.columns(4)
-    b[0].button("Predict score", type="primary", on_click=lambda: st.session_state.update(go=True))
-    for col, (name, sample) in zip(b[1:], EXAMPLES.items()):
-        col.button(name, on_click=use_example, args=(sample,))
-    st.caption("Works best on English. On the test set the average error was about 1.4 points for "
-               "English reviews and 2.0 for other languages.")
+    st.button("Predict score", type="primary", on_click=lambda: st.session_state.update(go=True))
+    st.radio("Or try an example", list(EXAMPLES), index=None, horizontal=True, key="example",
+             on_change=use_example)
 
 with right:
     if not st.session_state.get("go"):
@@ -100,3 +98,6 @@ if st.session_state.get("go") and text.strip():
                      f'<b>{r["score_100"] // 10}/10</b> <span>· {html.escape(str(r["platform"]))}</span>'
                      f'<br>{snippet}</div>')
     st.markdown(grid(*cards), unsafe_allow_html=True)
+
+st.caption("Works best on English. On the test set the average error was about 1.4 points for English "
+           "reviews and 2.0 for other languages.")
