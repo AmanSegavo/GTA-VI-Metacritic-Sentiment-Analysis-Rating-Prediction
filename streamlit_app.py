@@ -1,6 +1,6 @@
 """GTA VI Metacritic: sentiment analysis and rating prediction (Streamlit entry point).
 
-Pages live in pages/ (EDA and Prediction); this file sets up the shared look and the Home page.
+Pages live in pages/ (eda.py and 2_Prediction.py); this file sets up the shared look and the Home page.
 """
 import streamlit as st
 
@@ -43,7 +43,7 @@ def home():
         "What do players really think? Explore thousands of Metacritic reviews, then let a neural "
         "network turn any review text into a 0 to 10 score.", image_first=False), unsafe_allow_html=True)
     l1, l2 = st.columns(2)
-    l1.page_link("pages/1_EDA.py", label="Explore the data", icon="📊")
+    l1.page_link("pages/eda.py", label="Explore the data", icon="📊")
     l2.page_link("pages/2_Prediction.py", label="Predict a review's score", icon="🎯")
 
     st.write("")
@@ -87,7 +87,7 @@ def home():
 
 nav = st.navigation([
     st.Page(home, title="Home", icon="🏠", default=True),
-    st.Page("pages/1_EDA.py", title="EDA", icon="📊"),
+    st.Page("pages/eda.py", title="EDA", icon="📊"),
     st.Page("pages/2_Prediction.py", title="Prediction", icon="🎯"),
 ])
 theme.sidebar_brand()
