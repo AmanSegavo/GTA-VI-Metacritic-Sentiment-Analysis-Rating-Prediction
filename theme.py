@@ -58,6 +58,20 @@ CSS = """
 .rev span{color:#b9a9d6;font-size:.8rem;}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin:.5rem 0 1rem;}
 .grid .kpi{margin-bottom:0;}
+.grid.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+.grid.tight{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin:0;}
+.block-container,[data-testid="stMainBlockContainer"]{max-width:1280px;}
+.hero{display:flex;flex-wrap:wrap;gap:1.2rem 2rem;align-items:center;margin-bottom:.5rem;}
+.hero-media{flex:3 1 340px;min-width:0;}
+.hero-text{flex:2 1 300px;min-width:0;}
+[data-testid="stHorizontalBlock"]{flex-wrap:wrap;}
+[data-testid="stColumn"],[data-testid="column"]{min-width:min(100%,340px) !important;}
+@media (max-width:640px){
+.block-container,[data-testid="stMainBlockContainer"]{padding:3.5rem 1rem 2rem;}
+.hero-title{font-size:1.6rem;}
+.score{font-size:3.4rem;}
+.kpi b{font-size:1.25rem;}
+}
 </style>
 """
 
@@ -82,8 +96,15 @@ def wallpaper_html():
     return f'<img class="hero-img" src="data:image/jpeg;base64,{b64(WALLPAPER)}">' if WALLPAPER.exists() else ""
 
 
-def grid(*items):
-    return '<div class="grid">' + "".join(items) + "</div>"
+def grid(*items, cls=""):
+    return f'<div class="grid {cls}">' + "".join(items) + "</div>"
+
+
+def hero(title, sub, extra="", image_first=True):
+    media = f'<div class="hero-media">{wallpaper_html()}</div>'
+    text = (f'<div class="hero-text"><div class="hero-title">{title}</div>'
+            f'<div class="hero-sub">{sub}</div>{extra}</div>')
+    return f'<div class="hero">{media + text if image_first else text + media}</div>'
 
 
 def kpi(label, value):
@@ -97,11 +118,11 @@ def sidebar_brand():
 
 
 # ---------------------------------------------------------------- charts
-def new_fig(w=5.4, h=3.5, grid="y"):
+def new_fig(w=4.6, h=3.1, grid="y"):
     fig, ax = plt.subplots(figsize=(w, h))
     fig.patch.set_alpha(0)
     ax.set_facecolor("none")
-    ax.tick_params(colors=MUTED, labelsize=11)
+    ax.tick_params(colors=MUTED, labelsize=10)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
@@ -113,11 +134,11 @@ def new_fig(w=5.4, h=3.5, grid="y"):
 
 
 def show(fig, ax, title, xlabel="", ylabel="", legend=None):
-    ax.set_title(title, color=TEXT, loc="left", fontsize=14, fontweight="bold", pad=12)
+    ax.set_title(title, color=TEXT, loc="left", fontsize=13, fontweight="bold", pad=10)
     ax.set_xlabel(xlabel, color=MUTED, fontsize=11)
     ax.set_ylabel(ylabel, color=MUTED, fontsize=11)
     if legend is not None:
-        ax.legend(frameon=False, labelcolor=TEXT, fontsize=11, **legend)
+        ax.legend(frameon=False, labelcolor=TEXT, fontsize=10, **legend)
     fig.tight_layout()
     buf = io.BytesIO()  # st.pyplot no longer takes savefig options, so render the PNG ourselves
     fig.savefig(buf, format="png", transparent=True, dpi=170, bbox_inches="tight")
