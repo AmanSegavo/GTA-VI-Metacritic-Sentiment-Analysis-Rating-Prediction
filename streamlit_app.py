@@ -95,7 +95,7 @@ st.caption("All eight networks cut the naive error by more than half and land wi
 nav = st.navigation([
     st.Page(home, title="Home", icon="🏠", default=True),
     st.Page("pages/eda.py", title="EDA", icon="📊"),
-    st.Page("pages/prediction.py", title="Prediction", icon="🎯"),
+    st.Page("pages/predictions.py", title="Prediction", icon="🎯"),
 ])
 theme.sidebar_brand()
 nav.run()
