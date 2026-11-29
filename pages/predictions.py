@@ -118,6 +118,4 @@ if st.session_state.get("go") and text.strip() and known >= 0.5:
                      f'<br>{snippet}</div>')
     st.markdown(grid(*cards), unsafe_allow_html=True)
 
-st.caption("Works best on English, Spanish and Portuguese, fairly on French and German. Other languages, "
-           "such as Indonesian, are mostly unknown to the model. Test error: about 1.4 points for English "
-           "and 2.0 for other languages.")
+st.caption("This model is predominantly trained on English datasets, with a significantly smaller portion of non-English data. It performs best on English, Spanish, and Portuguese, fairly on French and German, and has limited capability in other languages like Indonesian. Because non-English training data is scarce, outputs with low confidence scores can be unreliable and misleading (test error: ~1.4 points for English vs. ~2.0 for other languages)")
