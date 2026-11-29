@@ -48,8 +48,8 @@ def home():
             '<div class="hero-sub">What do players really think? Explore thousands of Metacritic '
             "reviews, then let a neural network turn any review text into a 0 to 10 score.</div>",
             unsafe_allow_html=True)
-        st.page_link("pages/1_EDA.py", label="Explore the data", icon="📊")
-        st.page_link("pages/2_Prediction.py", label="Predict a review's score", icon="🎯")
+        st.page_link("pages/eda.py", label="Explore the data", icon="📊")
+        st.page_link("pages/prediction.py", label="Predict a review's score", icon="🎯")
     with img:
         st.markdown(theme.wallpaper_html(), unsafe_allow_html=True)
 
