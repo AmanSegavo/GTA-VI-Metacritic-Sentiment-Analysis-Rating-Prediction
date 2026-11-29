@@ -5,7 +5,9 @@ import zlib
 import numpy as np
 import streamlit as st
 
-from theme import MODEL, SENT_COLOR, SENT_LABEL, grid, load_data
+from theme import MODEL, SENT_COLOR, SENT_LABEL, grid, inject_css, load_data
+
+inject_css()  # also here: a direct link to this page on a cold server skips streamlit_app.py
 
 TEST_MAE = 1.55  # test-set MAE of the saved model (notebook, Chapter 9)
 EXAMPLES = {
@@ -29,6 +31,15 @@ def predict(text):
     return float(np.clip(out.numpy().ravel()[0], 0, 10))
 
 
+def known_share(text):
+    """Share of the review's words (first 300) that are in the model's 10,000-word vocabulary."""
+    import tensorflow as tf
+    layer = next(l for l in load_model().layers if isinstance(l, tf.keras.layers.TextVectorization))
+    ids = layer(tf.constant([text])).numpy().ravel()  # 0 = padding, 1 = unknown word
+    total = int((ids > 0).sum())
+    return int((ids > 1).sum()) / total if total else 1.0
+
+
 def sentiment_of(score):
     return "negatif" if score < 4.5 else "netral" if score < 7.5 else "positif"
 
@@ -40,16 +51,18 @@ def use_example():
         st.session_state["go"] = True
 
 
-def result_card(score):
+def result_card(score, known):
     key = sentiment_of(score)
+    low = '<span class="chip" style="background:#6b5a94;color:#fff;margin-left:6px">Low confidence</span>' if known < 0.5 else ""
     return (
         '<div class="card">'
         '<div class="hero-sub" style="margin-bottom:0">Predicted user score</div>'
         f'<div class="score">{score:.1f}<small> / 10</small></div>'
-        f'<span class="chip" style="background:{SENT_COLOR[key]}">{SENT_LABEL[key]}</span>'
+        f'<span class="chip" style="background:{SENT_COLOR[key]}">{SENT_LABEL[key]}</span>{low}'
         f'<div class="meter"><div class="pin" style="left:{score * 10:.1f}%"></div></div>'
         '<div class="scale"><span>0</span><span>5</span><span>10</span></div>'
-        f'<div class="hint">Typical error of this model: about {TEST_MAE} points (test MAE).</div>'
+        f'<div class="hint">Words the model knows: {known:.0%}<br>'
+        f'Typical error: about {TEST_MAE} points (test MAE).</div>'
         '</div>'
     )
 
@@ -81,9 +94,15 @@ with right:
         st.info("Write a review first.")
     else:
         score = predict(text.strip())
-        st.markdown(result_card(score), unsafe_allow_html=True)
+        known = known_share(text.strip())
+        st.markdown(result_card(score, known), unsafe_allow_html=True)
+        if known < 0.5:
+            st.warning("The model does not know most of the words in this review. It was trained mostly "
+                       "on English, Spanish and Portuguese, so treat this score as a guess.")
+        elif known < 0.75:
+            st.info("The model does not know some of the words here, so this score may be less reliable.")
 
-if st.session_state.get("go") and text.strip():
+if st.session_state.get("go") and text.strip() and known >= 0.5:
     users = df[df["reviewer_type"] == "user"]["score_100"] / 10
     if score >= 5:
         st.markdown(f"**{(users >= score).mean():.0%}** of real user reviews score {score:.1f} or higher.")
@@ -99,5 +118,6 @@ if st.session_state.get("go") and text.strip():
                      f'<br>{snippet}</div>')
     st.markdown(grid(*cards), unsafe_allow_html=True)
 
-st.caption("Works best on English. On the test set the average error was about 1.4 points for English "
-           "reviews and 2.0 for other languages.")
+st.caption("Works best on English, Spanish and Portuguese, fairly on French and German. Other languages, "
+           "such as Indonesian, are mostly unknown to the model. Test error: about 1.4 points for English "
+           "and 2.0 for other languages.")

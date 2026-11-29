@@ -7,7 +7,8 @@ import pandas as pd
 import streamlit as st
 from matplotlib.ticker import FuncFormatter
 
-from theme import (CAT, INK, ORDER, SENT_COLOR, SENT_LABEL, grid, kpi, load_data, new_fig, show)
+from theme import (CAT, INK, ORDER, SENT_COLOR, SENT_LABEL, grid, inject_css, kpi, load_data, new_fig,
+                   show)
 from theme import hero as hero_block
 
 REQUIRED = ["reviewer_type", "platform", "date", "score_100", "sentiment", "language", "n_words"]
@@ -151,6 +152,7 @@ def hero(df, users):
 
 
 def run():
+    inject_css()  # also here: a direct link to this page on a cold server skips streamlit_app.py
     df = load_data()
     missing = [c for c in REQUIRED if c not in df.columns]
     if missing:
