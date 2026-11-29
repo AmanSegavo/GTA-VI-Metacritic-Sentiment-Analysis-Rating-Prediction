@@ -1,6 +1,6 @@
 """GTA VI Metacritic: sentiment analysis and rating prediction (Streamlit entry point).
 
-Pages live in pages/ (eda.py and predictions.py); this file sets up the shared look and the Home page.
+Pages live in pages/ (EDA and Prediction); this file sets up the shared look and the Home page.
 """
 import streamlit as st
 
@@ -9,15 +9,18 @@ import theme
 st.set_page_config(page_title="GTA VI Review Analyzer", page_icon="🌴", layout="wide")
 theme.inject_css()
 
-# Test-set MAE from the notebook (Chapters 8 and 9). Model 3 is the one saved for deployment.
+# Test-set MAE from the notebook (Chapters 8 and 9). Model 5 is the one saved for deployment.
 MODELS = [
-    ("Naive (mean)", 4.141, "#6b5a94"),
-    ("Model 1", 1.538, theme.CAT[0]),
-    ("Model 2", 1.568, theme.CAT[0]),
-    ("Model 3 (deployed)", 1.550, theme.PINK),
-    ("Model 4", 1.567, theme.CAT[0]),
+    ("Naive (train mean)", 4.141, "#6b5a94"),
+    ("Model 1 (baseline)", 1.528, theme.CAT[0]),
+    ("Model 2 (baseline)", 1.569, theme.CAT[0]),
+    ("Model 3a (Conv1D)", 1.550, theme.CAT[0]),
+    ("Model 3b (Conv1D, wide)", 1.528, theme.CAT[0]),
+    ("Model 3c (Conv1D, small)", 1.631, theme.CAT[0]),
+    ("Model 4a (BiGRU)", 1.611, theme.CAT[0]),
+    ("Model 4b (BiGRU, large)", 1.567, theme.CAT[0]),
+    ("Model 5 (multi-branch, deployed)", 1.533, theme.PINK),
 ]
-
 
 def card(title, body, step=None):
     badge = f'<span class="step">{step}</span>' if step else ""
@@ -25,7 +28,7 @@ def card(title, body, step=None):
 
 
 def model_chart():
-    fig, ax = theme.new_fig(4.6, 3.1, grid="x")
+    fig, ax = theme.new_fig(7.5, 3.8, grid="x")
     names, vals, colors = zip(*MODELS[::-1])
     ax.barh(names, vals, color=colors, height=0.6)
     for y, v in enumerate(vals):
@@ -38,21 +41,24 @@ def home():
     users = theme.load_data().query("reviewer_type == 'user'")
     extreme = users["score_100"].isin([0, 100]).mean()
 
-    st.markdown(theme.hero(
-        "GTA VI Reviews<br>Sentiment and Rating Prediction",
-        "What do players really think? Explore thousands of Metacritic reviews, then let a neural "
-        "network turn any review text into a 0 to 10 score.", image_first=False), unsafe_allow_html=True)
-    l1, l2 = st.columns(2)
-    l1.page_link("pages/eda.py", label="Explore the data", icon="📊")
-    l2.page_link("pages/predictions.py", label="Predict a review's score", icon="🎯")
+    text, img = st.columns([2, 3], gap="large")
+    with text:
+        st.markdown(
+            '<div class="hero-title">GTA VI Reviews<br>Sentiment and Rating Prediction</div>'
+            '<div class="hero-sub">What do players really think? Explore thousands of Metacritic '
+            "reviews, then let a neural network turn any review text into a 0 to 10 score.</div>",
+            unsafe_allow_html=True)
+        st.page_link("pages/1_EDA.py", label="Explore the data", icon="📊")
+        st.page_link("pages/2_Prediction.py", label="Predict a review's score", icon="🎯")
+    with img:
+        st.markdown(theme.wallpaper_html(), unsafe_allow_html=True)
 
     st.write("")
     st.markdown(theme.grid(
         theme.kpi("User reviews analyzed", f"{len(users):,}"),
         theme.kpi("Scores of exactly 0 or 10", f"{extreme:.0%}"),
-        theme.kpi("Model test error (MAE)", "1.55"),
+        theme.kpi("Model test error (MAE)", "1.53"),
         theme.kpi("Naive baseline error (MAE)", "4.14"),
-        cls="kpis",
     ), unsafe_allow_html=True)
 
     st.markdown("### About the project")
@@ -80,15 +86,16 @@ def home():
 
     st.write("")
     model_chart()
-    st.caption("Models 1 and 2 are baseline ANNs, Model 3 is a Conv1D network and Model 4 a BiGRU. All four cut "
-               "the naive error by more than half. Model 3 was the best of the improved models, so it is "
-               "the one saved in gta6_rating_model.keras.")
+    # streamlit_app.py baris 86, caption di bawah chart
+st.caption("All eight networks cut the naive error by more than half and land within about 0.1 MAE "
+           "of each other. Model 5 had the best validation error among the improved models, so it "
+           "is the one saved in gta6_rating_model.keras.")
 
 
 nav = st.navigation([
     st.Page(home, title="Home", icon="🏠", default=True),
-    st.Page("pages/eda.py", title="EDA", icon="📊"),
-    st.Page("pages/predictions.py", title="Prediction", icon="🎯"),
+    st.Page("pages/1_EDA.py", title="EDA", icon="📊"),
+    st.Page("pages/2_Prediction.py", title="Prediction", icon="🎯"),
 ])
 theme.sidebar_brand()
 nav.run()

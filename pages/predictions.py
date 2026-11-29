@@ -9,7 +9,7 @@ from theme import MODEL, SENT_COLOR, SENT_LABEL, grid, inject_css, load_data
 
 inject_css()  # also here: a direct link to this page on a cold server skips streamlit_app.py
 
-TEST_MAE = 1.55  # test-set MAE of the saved model (notebook, Chapter 9)
+TEST_MAE = 1.53  # test-set MAE of the saved model (notebook, Chapter 9)
 EXAMPLES = {
     "Positive": "Easily the best open world I have played. The story hooked me from the first hour, "
                 "Vice City feels alive and the graphics are stunning. Worth every minute of the wait.",
@@ -118,4 +118,4 @@ if st.session_state.get("go") and text.strip() and known >= 0.5:
                      f'<br>{snippet}</div>')
     st.markdown(grid(*cards), unsafe_allow_html=True)
 
-st.caption("This model is predominantly trained on English datasets, with a significantly smaller portion of non-English data. It performs best on English, Spanish, and Portuguese, fairly on French and German, and has limited capability in other languages like Indonesian. Because non-English training data is scarce, outputs with low confidence scores can be unreliable and misleading (test error: ~1.4 points for English vs. ~2.0 for other languages)")
+st.caption("This model is predominantly trained on English datasets, with a significantly smaller portion of non-English data. It performs best on English, Spanish, and Portuguese, fairly on French and German, and has limited capability in other languages like Indonesian. Because non-English training data is scarce, outputs with low confidence scores can be unreliable and misleading (test error: ~1.4 points for English vs. ~2.0 for other languages ), Additionally, even in English, the model struggles to interpret extreme positive or negative sarcasm, irony, and figurative metaphors, which may cause it to mispredict the actual sentiment score.")
